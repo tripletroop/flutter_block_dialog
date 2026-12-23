@@ -57,12 +57,7 @@ BlockRow _frozenRow(String key) {
   return BlockRow(
     freeze: true,
     blocks: [
-      BlockCustom(
-        builder: (_, __, ___, ____) => SizedBox(
-          key: Key(key),
-          height: 40,
-        ),
-      ),
+      BlockCustom(builder: (_, _, _, _) => SizedBox(key: Key(key), height: 40)),
     ],
   );
 }
@@ -70,9 +65,7 @@ BlockRow _frozenRow(String key) {
 BlockRow _defaultTitleRow({bool? freeze}) {
   return BlockRow(
     freeze: freeze,
-    blocks: [
-      BlockText('Dialog Title', isDialogTitle: true),
-    ],
+    blocks: [BlockText('Dialog Title', isDialogTitle: true)],
   );
 }
 
@@ -89,59 +82,53 @@ BlockRow _defaultButtonsRow({bool? freeze}) {
 BlockRow _scrollableRow(String key) {
   return BlockRow(
     blocks: [
-      BlockCustom(
-        builder: (_, __, ___, ____) => SizedBox(
-          key: Key(key),
-          height: 40,
-        ),
-      ),
+      BlockCustom(builder: (_, _, _, _) => SizedBox(key: Key(key), height: 40)),
     ],
   );
 }
 
 void main() {
+  testWidgets('frozen rows at start and end stay outside scrollable area', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _FrozenRowsHarness(
+        rows: [
+          _frozenRow('top-frozen'),
+          _scrollableRow('middle-scrollable'),
+          _frozenRow('bottom-frozen'),
+        ],
+      ),
+    );
+
+    final scrollViewFinder = find.byType(SingleChildScrollView);
+    expect(scrollViewFinder, findsOneWidget);
+
+    expect(
+      find.descendant(
+        of: scrollViewFinder,
+        matching: find.byKey(const Key('top-frozen')),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: scrollViewFinder,
+        matching: find.byKey(const Key('middle-scrollable')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: scrollViewFinder,
+        matching: find.byKey(const Key('bottom-frozen')),
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets(
-    'frozen rows at start and end stay outside scrollable area',
-    (tester) async {
-      await tester.pumpWidget(
-        _FrozenRowsHarness(
-          rows: [
-            _frozenRow('top-frozen'),
-            _scrollableRow('middle-scrollable'),
-            _frozenRow('bottom-frozen'),
-          ],
-        ),
-      );
-
-      final scrollViewFinder = find.byType(SingleChildScrollView);
-      expect(scrollViewFinder, findsOneWidget);
-
-      expect(
-        find.descendant(
-          of: scrollViewFinder,
-          matching: find.byKey(const Key('top-frozen')),
-        ),
-        findsNothing,
-      );
-      expect(
-        find.descendant(
-          of: scrollViewFinder,
-          matching: find.byKey(const Key('middle-scrollable')),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: scrollViewFinder,
-          matching: find.byKey(const Key('bottom-frozen')),
-        ),
-        findsNothing,
-      );
-    },
-  );
-
-  testWidgets(
-    'throws when a frozen row is placed in the middle',
+    'asserts and turns freezing off when a frozen row is in the middle',
     (tester) async {
       await tester.pumpWidget(
         _FrozenRowsHarness(
@@ -154,7 +141,7 @@ void main() {
       );
 
       final exception = tester.takeException();
-      expect(exception, isA<FlutterError>());
+      expect(exception, isA<AssertionError>());
     },
   );
 
@@ -189,66 +176,51 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(
-          of: scrollViewFinder,
-          matching: find.text('Cancel'),
-        ),
+        find.descendant(of: scrollViewFinder, matching: find.text('Cancel')),
         findsNothing,
       );
       expect(
-        find.descendant(
-          of: scrollViewFinder,
-          matching: find.text('Save'),
-        ),
+        find.descendant(of: scrollViewFinder, matching: find.text('Save')),
         findsNothing,
       );
     },
   );
 
-  testWidgets(
-    'freeze false disables default freeze behavior',
-    (tester) async {
-      await tester.pumpWidget(
-        _FrozenRowsHarness(
-          rows: [
-            _defaultTitleRow(freeze: false),
-            _scrollableRow('middle-scrollable-override'),
-            _defaultButtonsRow(freeze: false),
-          ],
-        ),
-      );
+  testWidgets('freeze false disables default freeze behavior', (tester) async {
+    await tester.pumpWidget(
+      _FrozenRowsHarness(
+        rows: [
+          _defaultTitleRow(freeze: false),
+          _scrollableRow('middle-scrollable-override'),
+          _defaultButtonsRow(freeze: false),
+        ],
+      ),
+    );
 
-      final scrollViewFinder = find.byType(SingleChildScrollView);
-      expect(scrollViewFinder, findsOneWidget);
+    final scrollViewFinder = find.byType(SingleChildScrollView);
+    expect(scrollViewFinder, findsOneWidget);
 
-      expect(
-        find.descendant(
-          of: scrollViewFinder,
-          matching: find.text('Dialog Title'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: scrollViewFinder,
-          matching: find.byKey(const Key('middle-scrollable-override')),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: scrollViewFinder,
-          matching: find.text('Cancel'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: scrollViewFinder,
-          matching: find.text('Save'),
-        ),
-        findsOneWidget,
-      );
-    },
-  );
+    expect(
+      find.descendant(
+        of: scrollViewFinder,
+        matching: find.text('Dialog Title'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: scrollViewFinder,
+        matching: find.byKey(const Key('middle-scrollable-override')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: scrollViewFinder, matching: find.text('Cancel')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: scrollViewFinder, matching: find.text('Save')),
+      findsOneWidget,
+    );
+  });
 }

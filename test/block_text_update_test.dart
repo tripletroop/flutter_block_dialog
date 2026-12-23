@@ -19,11 +19,7 @@ class _TextUpdateHarnessState extends State<_TextUpdateHarness>
     super.initState();
     controller = BlockDialogController();
     rows = [
-      BlockRow(
-        blocks: [
-          BlockText('Initial', blockTag: 'status_text'),
-        ],
-      ),
+      BlockRow(blocks: [BlockText('Initial', blockTag: 'status_text')]),
     ];
 
     controller.initialize(
@@ -46,10 +42,7 @@ class _TextUpdateHarnessState extends State<_TextUpdateHarness>
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        body: BlockDialog.buildContent(
-          rows: rows,
-          controller: controller,
-        ),
+        body: BlockDialog.buildContent(rows: rows, controller: controller),
       ),
     );
   }

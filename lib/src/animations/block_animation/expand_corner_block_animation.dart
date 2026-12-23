@@ -3,14 +3,18 @@ import 'package:block_dialog/src/animations/block_animation_utils.dart';
 import 'package:block_dialog/src/layout/blocks/block.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Expands from the corner aligned to the block position.
 class ExpandCornerBlockAnimation extends BlockAnimation {
-  /// Expands from the corner aligned to the block position.
+  /// Scale blocks start from.
   final double startScale;
+
+  /// How far past full size blocks grow before settling.
   final double overshoot;
 
+  /// Create the animation.
   const ExpandCornerBlockAnimation({double? startScale, double? overshoot})
-      : startScale = startScale ?? 0.1,
-        overshoot = overshoot ?? 0.04;
+    : startScale = startScale ?? 0.1,
+      overshoot = overshoot ?? 0.04;
 
   Alignment _alignmentForPosition(BlockPosition position) {
     switch (position) {
@@ -43,21 +47,19 @@ class ExpandCornerBlockAnimation extends BlockAnimation {
     required BlockPosition position,
     required Animation<double> animation,
   }) {
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
-    );
-
     final scaleTween = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween<double>(begin: startScale, end: 1 + overshoot)
-            .chain(CurveTween(curve: Curves.easeOutCubic)),
+        tween: Tween<double>(
+          begin: startScale,
+          end: 1 + overshoot,
+        ).chain(CurveTween(curve: Curves.easeOutCubic)),
         weight: 70,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: 1 + overshoot, end: 1.0)
-            .chain(CurveTween(curve: Curves.easeInOutCubic)),
+        tween: Tween<double>(
+          begin: 1 + overshoot,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeInOutCubic)),
         weight: 30,
       ),
     ]);
@@ -65,9 +67,10 @@ class ExpandCornerBlockAnimation extends BlockAnimation {
     final alignment = _alignmentForPosition(position);
 
     return AnimatedBuilder(
-      animation: curved,
-      builder: (_, __) {
-        final t = curved.value;
+      animation: animation,
+      child: child,
+      builder: (_, child) {
+        final t = BlockAnimationUtils.directionalCurve(animation);
         return Opacity(
           opacity: BlockAnimationUtils.fadeFor(animation),
           child: Transform.scale(

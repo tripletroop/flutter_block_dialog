@@ -1,3 +1,4 @@
+/// Iterable helpers.
 extension IterableUtils<T> on Iterable<T> {
   /// Insert [separator] between items, with optional [start]/[end] items.
   List<T> intersperse(T separator, {T? start, T? end}) {

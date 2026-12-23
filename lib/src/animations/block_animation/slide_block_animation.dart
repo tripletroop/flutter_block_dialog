@@ -3,22 +3,26 @@ import 'package:block_dialog/src/animations/block_animation_utils.dart';
 import 'package:block_dialog/src/layout/blocks/block.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Slide + fade + subtle scale/rotation, from the side of the block's
+/// position.
 class SlideBlockAnimation extends BlockAnimation {
-  /// Slide + fade + subtle scale/rotation.
   final double _baseDistance;
   final double _distanceMultiplier;
   final double _startScale;
   final double _rotation;
 
+  /// Create the animation. [baseDistance] × [distanceMultiplier] is how far
+  /// blocks travel, [startScale] the scale they start from and [rotation]
+  /// the starting tilt in radians.
   const SlideBlockAnimation({
     double? baseDistance,
     double? distanceMultiplier,
     double? startScale,
     double? rotation,
-  })  : _baseDistance = baseDistance ?? 100.0,
-        _distanceMultiplier = distanceMultiplier ?? 1.0,
-        _startScale = startScale ?? 0.96,
-        _rotation = rotation ?? 0.05;
+  }) : _baseDistance = baseDistance ?? 100.0,
+       _distanceMultiplier = distanceMultiplier ?? 1.0,
+       _startScale = startScale ?? 0.96,
+       _rotation = rotation ?? 0.05;
 
   @override
   Widget build({
@@ -27,7 +31,9 @@ class SlideBlockAnimation extends BlockAnimation {
     required Animation<double> animation,
   }) {
     final from = BlockAnimationUtils.offsetForPosition(
-        position, _baseDistance * _distanceMultiplier);
+      position,
+      _baseDistance * _distanceMultiplier,
+    );
     final tilt =
         (from.dx.abs() >= from.dy.abs() ? from.dx : from.dy).sign * _rotation;
 

@@ -2,19 +2,31 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+/// Plays a one-shot horizontal shake each time [shakeTick] changes.
+///
+/// Skipped when the platform asks for reduced motion.
 class BlockShakeWrapper extends StatelessWidget {
-  const BlockShakeWrapper(
-      {super.key, required this.shakeTick, required this.child});
+  /// Create a shake wrapper.
+  const BlockShakeWrapper({
+    super.key,
+    required this.shakeTick,
+    required this.child,
+  });
 
+  /// Incremented to replay the shake.
   final ValueNotifier<int> shakeTick;
+
+  /// The widget to shake.
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<int>(
       valueListenable: shakeTick,
-      builder: (_, shakeTick, child) {
-        if (shakeTick == 0 || child == null) {
+      builder: (context, shakeTick, child) {
+        final reduceMotion =
+            MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+        if (shakeTick == 0 || child == null || reduceMotion) {
           return child ?? const SizedBox.shrink();
         }
 
@@ -28,10 +40,7 @@ class BlockShakeWrapper extends StatelessWidget {
             final wave = math.sin(value * math.pi * 6);
             final damping = 1 - value;
             final dx = wave * 12 * damping;
-            return Transform.translate(
-              offset: Offset(dx, 0),
-              child: child,
-            );
+            return Transform.translate(offset: Offset(dx, 0), child: child);
           },
         );
       },

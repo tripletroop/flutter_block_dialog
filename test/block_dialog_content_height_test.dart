@@ -23,16 +23,13 @@ class _StretchHarnessState extends State<_StretchHarness>
         blocks: [
           BlockCustom(
             minHeight: 40,
-            builder: (_, __, ___, ____) {
-              return const SizedBox(
-                key: Key('tall-inner'),
-                height: 120,
-              );
+            builder: (_, _, _, _) {
+              return const SizedBox(key: Key('tall-inner'), height: 120);
             },
           ),
           BlockCustom(
             minHeight: 40,
-            builder: (_, __, ___, ____) {
+            builder: (_, _, _, _) {
               return const SizedBox(
                 key: Key('short-inner'),
                 width: 20,
@@ -67,10 +64,7 @@ class _StretchHarnessState extends State<_StretchHarness>
         body: Center(
           child: SizedBox(
             width: 320,
-            child: BlockDialog.buildContent(
-              rows: rows,
-              controller: controller,
-            ),
+            child: BlockDialog.buildContent(rows: rows, controller: controller),
           ),
         ),
       ),
@@ -87,25 +81,31 @@ void main() {
 
       expect(tester.takeException(), isNull);
 
-      final tallInnerHeight =
-          tester.getSize(find.byKey(const Key('tall-inner'))).height;
-      final shortInnerHeight =
-          tester.getSize(find.byKey(const Key('short-inner'))).height;
+      final tallInnerHeight = tester
+          .getSize(find.byKey(const Key('tall-inner')))
+          .height;
+      final shortInnerHeight = tester
+          .getSize(find.byKey(const Key('short-inner')))
+          .height;
       final tallOuterHeight = tester
-          .getSize(find
-              .ancestor(
-                of: find.byKey(const Key('tall-inner')),
-                matching: find.byType(Container),
-              )
-              .first)
+          .getSize(
+            find
+                .ancestor(
+                  of: find.byKey(const Key('tall-inner')),
+                  matching: find.byType(Container),
+                )
+                .first,
+          )
           .height;
       final shortOuterHeight = tester
-          .getSize(find
-              .ancestor(
-                of: find.byKey(const Key('short-inner')),
-                matching: find.byType(Container),
-              )
-              .first)
+          .getSize(
+            find
+                .ancestor(
+                  of: find.byKey(const Key('short-inner')),
+                  matching: find.byType(Container),
+                )
+                .first,
+          )
           .height;
 
       expect(tallInnerHeight, 120);

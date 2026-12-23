@@ -1,8 +1,7 @@
-import 'dart:ui';
-
 import 'package:block_dialog/src/layout/blocks/block.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Grid coordinates of a block, used to resolve its [BlockPosition].
 class PositionResolvingData {
   /// Zero-based row index of the block.
   final int rowIndex;
@@ -16,6 +15,7 @@ class PositionResolvingData {
   /// Total column count for this row.
   final int columnCount;
 
+  /// Create grid coordinates.
   PositionResolvingData({
     required this.rowIndex,
     required this.rowCount,
@@ -24,10 +24,13 @@ class PositionResolvingData {
   });
 }
 
+/// Turns grid coordinates into a [BlockPosition].
 class PositionResolver {
   /// Resolve the [BlockPosition] based on grid coordinates.
   static BlockPosition resolve(
-      PositionResolvingData data, TextDirection? textDirection) {
+    PositionResolvingData data,
+    TextDirection? textDirection,
+  ) {
     // Single block
     if (data.rowCount == 1 && data.columnCount == 1) {
       return BlockPosition.full;

@@ -17,7 +17,8 @@ class _RadioHarness<T> extends StatefulWidget {
     bool selected,
     Widget radio,
     VoidCallback onSelect,
-  )? itemBuilderWithRadio;
+  )?
+  itemBuilderWithRadio;
 
   @override
   State<_RadioHarness<T>> createState() => _RadioHarnessState<T>();
@@ -33,13 +34,15 @@ class _RadioHarnessState<T> extends State<_RadioHarness<T>>
     super.initState();
     controller = BlockDialogController();
     rows = [
-      BlockRow(blocks: [
-        BlockRadioGroup<T>(
-          blockTag: 'choice',
-          options: widget.options,
-          onChanged: (value, controller) => widget.onChanged(value),
-        )
-      ]),
+      BlockRow(
+        blocks: [
+          BlockRadioGroup<T>(
+            blockTag: 'choice',
+            options: widget.options,
+            onChanged: (value, controller) => widget.onChanged(value),
+          ),
+        ],
+      ),
     ];
     controller.initialize(
       rows: rows,

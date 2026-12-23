@@ -24,7 +24,31 @@ void main() {
 
     expect(
       () => result.getValue<String>(blockTag: 'age'),
-      throwsA(isA<AssertionError>()),
+      throwsA(isA<StateError>()),
     );
+  });
+
+  test('tryGetValue and getValueOr tolerate missing or mistyped values', () {
+    const result = BlocksResult<void>(
+      dismissReason: DismissReason.button,
+      values: {'age': 30},
+    );
+
+    expect(result.tryGetValue<int>('age'), 30);
+    expect(result.tryGetValue<String>('age'), isNull);
+    expect(result.tryGetValue<String>('missing'), isNull);
+    expect(result.getValueOr<String>('age', 'none'), 'none');
+    expect(result.read(const BlockTag<int>('age')), 30);
+  });
+
+  test('cast keeps a matching payload and drops a mismatched one', () {
+    const result = BlocksResult<Object?>(
+      dismissReason: DismissReason.button,
+      values: {},
+      payload: 'yes',
+    );
+
+    expect(result.cast<String>().payload, 'yes');
+    expect(result.cast<int>().payload, isNull);
   });
 }

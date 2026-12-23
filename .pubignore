@@ -1,0 +1,18 @@
+# .pubignore replaces .gitignore for publishing, so repeat what matters.
+.dart_tool/
+.idea/
+.vscode/
+.github/
+build/
+coverage/
+pubspec.lock
+*.iml
+.DS_Store
+
+# Not needed by package users.
+assets/
+example/android/
+example/ios/
+example/build/
+example/pubspec.lock
+example/*.iml

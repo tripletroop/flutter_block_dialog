@@ -26,7 +26,7 @@ class _ButtonUpdateHarnessState extends State<_ButtonUpdateHarness>
             label: 'Save',
             blockTag: 'save_btn',
             closeOnPress: false,
-            onPressed: (_, __) {
+            onPressed: (_, _) {
               taps += 1;
             },
           ),
@@ -54,10 +54,7 @@ class _ButtonUpdateHarnessState extends State<_ButtonUpdateHarness>
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        body: BlockDialog.buildContent(
-          rows: rows,
-          controller: controller,
-        ),
+        body: BlockDialog.buildContent(rows: rows, controller: controller),
       ),
     );
   }

@@ -1,6 +1,16 @@
 import 'package:block_dialog/src/layout/blocks/block.dart';
 
+/// A horizontal row of blocks inside a dialog.
 class BlockRow {
+  /// Create a row of blocks.
+  BlockRow({
+    required List<Block> blocks,
+    this.freeze,
+    this.ignoreInPositionResolving = false,
+    this.matchBlocksHeight = false,
+    this.width,
+  }) : blocks = List<Block>.unmodifiable(blocks);
+
   /// Controls whether this row stays outside the scrollable area.
   ///
   /// - `true`: always frozen.
@@ -11,30 +21,28 @@ class BlockRow {
   ///   - last row is frozen when it contains only [BlockButton] blocks
   ///
   /// Frozen rows can be placed only at the beginning and/or the end of
-  /// the dialog rows list.
+  /// the dialog rows list. Otherwise freezing is turned off for the whole
+  /// dialog (and an assertion fails in debug mode).
   final bool? freeze;
 
-  /// If true, skip auto position resolving for these blocks.
+  /// If true, skip auto position resolving for these blocks. They get
+  /// [BlockPosition.middle] unless they have a [BlockOverride.position].
   final bool ignoreInPositionResolving;
 
   /// Blocks displayed in this row.
-  List<Block> blocks;
-  double? width;
+  final List<Block> blocks;
 
-  /// if true then the blocks in this row will have the same height, which is the height of the tallest block in the row.
-  /// only set this to true when you cant calculate and set the height of the blocks in the row, otherwise leave it false and let the blocks calculate their own height.
-  /// because it will use class [IntrinsicHeight] which is relatively expensive. and we should avoid using it where possible
-  bool matchBlocksHeight;
+  /// Width of this row, instead of the dialog width.
+  final double? width;
 
-  /// Create a row of blocks.
-  BlockRow({
-    required this.blocks,
-    this.freeze,
-    this.ignoreInPositionResolving = false,
-    this.matchBlocksHeight = false,
-    this.width,
-  });
+  /// If true, the blocks in this row will have the same height: the height
+  /// of the tallest block.
+  ///
+  /// Only set this when you can't give the blocks a fixed height, because it
+  /// uses [IntrinsicHeight], which is relatively expensive.
+  final bool matchBlocksHeight;
 
+  /// Copy this row, replacing the given values.
   BlockRow copyWith({
     List<Block>? blocks,
     bool? freeze,

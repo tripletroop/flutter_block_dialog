@@ -2,138 +2,234 @@ import 'dart:math';
 
 import 'package:block_dialog/src/core/block_dialog_controller.dart';
 import 'package:block_dialog/src/layout/block_row.dart';
+import 'package:block_dialog/src/layout/blocks/block.dart';
 import 'package:block_dialog/src/layout/blocks/block_button.dart';
 import 'package:block_dialog/src/layout/blocks/block_text.dart';
 import 'package:block_dialog/src/theme/dialog_config.dart';
 import 'package:block_dialog/src/utils/intersperse_extension.dart';
+import 'package:block_dialog/src/widgets/dialog_error.dart';
 import 'package:material_ui/material_ui.dart';
 
-class BlockDialogContent extends StatelessWidget {
-  /// Pure widget that lays out the rows of blocks.
+/// Builds a custom error banner. Call [hideError] to dismiss it.
+typedef BlockErrorBuilder = Widget Function(
+  String errorMessage,
+  VoidCallback hideError,
+  double? width,
+);
+
+/// Lays out the rows of blocks and the error banner.
+///
+/// Used by [BlockDialog.show], and returned by [BlockDialog.buildContent]
+/// to embed a dialog's content anywhere. When [controller] is not
+/// initialized yet, this widget initializes it and plays the entrance
+/// animation itself; dispose the controller when you no longer need it.
+class BlockDialogContent extends StatefulWidget {
+  /// Create the content of a dialog.
   const BlockDialogContent({
     super.key,
     required this.rows,
     required this.controller,
     this.configs = const DialogConfig(),
+    this.errorBuilder,
   });
 
-  /// Rows displayed in order.
+  /// Rows displayed in order, used to initialize [controller].
   final List<BlockRow> rows;
 
   /// Controller used for block interactions/animations.
   final BlockDialogController controller;
 
-  /// Visual styling and animation configuration for the dialog and all the children blocks.
+  /// Visual styling and animation configuration for the dialog and all the
+  /// children blocks.
   final DialogConfig configs;
+
+  /// Optional custom error banner.
+  final BlockErrorBuilder? errorBuilder;
+
+  @override
+  State<BlockDialogContent> createState() => _BlockDialogContentState();
+}
+
+class _BlockDialogContentState extends State<BlockDialogContent>
+    with SingleTickerProviderStateMixin {
+  @override
+  void initState() {
+    super.initState();
+    final controller = widget.controller;
+    if (!controller.isInitialized) {
+      controller.initialize(
+        animationController: AnimationController(
+          vsync: this,
+          duration: widget.configs.animationDuration,
+          reverseDuration: widget.configs.animationDuration * 0.7,
+        ),
+        rows: widget.rows,
+        textDirection: widget.configs.textDirection,
+        config: widget.configs,
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) controller.animateIn();
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final frozenStates = _resolveFrozenStates(rows);
-    if (!_hasValidFrozenRowsPlacement(frozenStates)) {
-      throw FlutterError(
-        'Frozen rows can only appear at the start and/or end of the rows list.',
-      );
-    }
+    final controller = widget.controller;
+    final configs = widget.configs;
+    final mediaSize = MediaQuery.sizeOf(context);
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final availableHeight = (mediaSize.height - bottomInset).clamp(
+      0.0,
+      double.infinity,
+    );
+    final effectiveMaxHeight = (configs.maxHeight ?? availableHeight * 0.8)
+        .clamp(0.0, availableHeight);
+    final width = configs.resolveWidth(mediaSize.width);
 
-    final mediaQuery = MediaQuery.of(context);
-    final availableHeight =
-        (mediaQuery.size.height - mediaQuery.viewInsets.bottom)
-            .clamp(0.0, double.infinity);
-    final maxHeight = availableHeight * 0.8;
-    final effectiveMaxHeight =
-        (configs.maxHeight ?? maxHeight).clamp(0.0, availableHeight);
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: effectiveMaxHeight,
+      constraints: BoxConstraints(maxHeight: effectiveMaxHeight),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: ListenableBuilder(
+              listenable: controller.layoutListenable,
+              builder: (context, _) => AnimatedSize(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeInOut,
+                alignment: Alignment.topCenter,
+                child: _buildDialogRows(context, width),
+              ),
+            ),
+          ),
+          ValueListenableBuilder<String?>(
+            valueListenable: controller.errorListenable,
+            builder: (context, message, _) => AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              child: message == null
+                  ? const SizedBox.shrink()
+                  : (widget.errorBuilder?.call(
+                          message,
+                          controller.hideError,
+                          width,
+                        ) ??
+                        DialogError(
+                          errorMessage: message,
+                          onClear: controller.hideError,
+                          width: width,
+                          configs: configs,
+                        )),
+            ),
+          ),
+        ],
       ),
-      child: _buildDialogRows(context, frozenStates),
     );
   }
 
-  Widget _buildDialogRows(BuildContext context, List<bool> frozenStates) {
+  /// The rows to lay out, with hidden blocks (and empty rows) removed.
+  List<BlockRow> _visibleRows() {
+    final rows = widget.controller.isInitialized
+        ? widget.controller.rows
+        : widget.rows;
+    return [
+      for (final row in rows)
+        if (row.blocks.any((block) => block.visible))
+          row.blocks.every((block) => block.visible)
+              ? row
+              : row.copyWith(
+                  blocks: row.blocks.where((block) => block.visible).toList(),
+                ),
+    ];
+  }
+
+  Widget _buildDialogRows(BuildContext context, double width) {
+    final rows = _visibleRows();
+    var frozenStates = _resolveFrozenStates(rows);
+    if (!_hasValidFrozenRowsPlacement(frozenStates)) {
+      assert(
+        false,
+        'Frozen rows can only appear at the start and/or end of the rows '
+        'list. Freezing is turned off for this dialog.',
+      );
+      frozenStates = List<bool>.filled(rows.length, false);
+    }
+
     if (frozenStates.every((isFrozen) => !isFrozen)) {
       return SingleChildScrollView(
-        child: _buildRowsColumn(context, rows),
+        child: _buildRowsColumn(context, rows, width),
       );
     }
 
-    final topFrozenCount =
-        frozenStates.takeWhile((isFrozen) => isFrozen).length;
-    final bottomFrozenCount =
-        frozenStates.reversed.takeWhile((isFrozen) => isFrozen).length;
-    final middleEnd = rows.length - bottomFrozenCount;
-    final middleStart = topFrozenCount > middleEnd ? middleEnd : topFrozenCount;
-    final topFrozenRows = rows.take(topFrozenCount).toList(growable: false);
-    final middleScrollableRows = rows.sublist(middleStart, middleEnd);
-    final bottomFrozenRows =
-        rows.skip(middleEnd > middleStart ? middleEnd : topFrozenCount).toList(
-              growable: false,
-            );
+    final topFrozenCount = frozenStates
+        .takeWhile((isFrozen) => isFrozen)
+        .length;
+    final bottomFrozenCount = frozenStates.reversed
+        .takeWhile((isFrozen) => isFrozen)
+        .length;
+    final middleEnd = max(topFrozenCount, rows.length - bottomFrozenCount);
+    final topFrozenRows = rows.sublist(0, topFrozenCount);
+    final middleScrollableRows = rows.sublist(topFrozenCount, middleEnd);
+    final bottomFrozenRows = rows.sublist(middleEnd);
 
-    final sections = <Widget>[];
-
-    void addSection(Widget section) {
-      if (sections.isNotEmpty) {
-        sections.add(SizedBox(height: configs.blocksSpacing));
-      }
-      sections.add(section);
-    }
-
-    if (topFrozenRows.isNotEmpty) {
-      addSection(_buildRowsColumn(context, topFrozenRows));
-    }
-    if (middleScrollableRows.isNotEmpty) {
-      addSection(
+    final spacing = widget.configs.blocksSpacing;
+    final sections = <Widget>[
+      if (topFrozenRows.isNotEmpty)
+        _buildRowsColumn(context, topFrozenRows, width),
+      if (middleScrollableRows.isNotEmpty)
         Flexible(
           child: SingleChildScrollView(
-            child: _buildRowsColumn(context, middleScrollableRows),
+            child: _buildRowsColumn(context, middleScrollableRows, width),
           ),
         ),
-      );
-    }
-    if (bottomFrozenRows.isNotEmpty) {
-      addSection(_buildRowsColumn(context, bottomFrozenRows));
-    }
+      if (bottomFrozenRows.isNotEmpty)
+        _buildRowsColumn(context, bottomFrozenRows, width),
+    ];
 
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: sections,
+      children: sections.intersperse(SizedBox(height: spacing)),
     );
   }
 
-  Widget _buildRowsColumn(BuildContext context, List<BlockRow> rowsSection) {
+  Widget _buildRowsColumn(
+    BuildContext context,
+    List<BlockRow> rowsSection,
+    double width,
+  ) {
+    final configs = widget.configs;
     return Column(
       children: rowsSection
-          .map((blocksRow) {
-            final rowMinHeight = blocksRow.blocks.map<double>((block) {
-              if (block.minHeight != null) {
-                return block.minHeight!;
-              }
-              if (block is BlockText &&
-                  !block.isDialogTitle &&
-                  !block.dontExpand &&
-                  blocksRow.blocks.length == 1) {
-                return configs.defaultMinBlockHeight * 2;
-              }
-              return configs.defaultMinBlockHeight;
-            }).reduce(max);
+          .map<Widget>((blocksRow) {
+            final rowMinHeight = blocksRow.blocks
+                .map<double>((block) => _minHeightOf(block, blocksRow))
+                .reduce(max);
+            final row = _buildRow(context, blocksRow, rowMinHeight);
             return ConstrainedBox(
               constraints: BoxConstraints(
-                  maxWidth: blocksRow.width ??
-                      configs.width ??
-                      MediaQuery.of(context).size.width * 0.8,
-                  minHeight: rowMinHeight),
+                maxWidth: blocksRow.width ?? width,
+                minHeight: rowMinHeight,
+              ),
               child: blocksRow.matchBlocksHeight
-                  ? IntrinsicHeight(
-                      child: _buildRow(context, blocksRow, rowMinHeight),
-                    )
-                  : _buildRow(context, blocksRow, rowMinHeight),
+                  ? IntrinsicHeight(child: row)
+                  : row,
             );
           })
-          .cast<Widget>()
-          .intersperse(SizedBox(height: configs.blocksSpacing))
-          .toList(),
+          .intersperse(SizedBox(height: configs.blocksSpacing)),
     );
+  }
+
+  double _minHeightOf(Block block, BlockRow row) {
+    final explicit = block.minHeight;
+    if (explicit != null) return explicit;
+    final configs = widget.configs;
+    if (block is BlockText &&
+        !block.isDialogTitle &&
+        block.expand &&
+        row.blocks.length == 1) {
+      return configs.defaultMinBlockHeight * 2;
+    }
+    return configs.defaultMinBlockHeight;
   }
 
   bool _hasValidFrozenRowsPlacement(List<bool> frozenStates) {
@@ -141,15 +237,11 @@ class BlockDialogContent extends StatelessWidget {
     var seenFrozenAfterNonFrozen = false;
     for (final isFrozen in frozenStates) {
       if (isFrozen) {
-        if (seenNonFrozen) {
-          seenFrozenAfterNonFrozen = true;
-        }
+        if (seenNonFrozen) seenFrozenAfterNonFrozen = true;
         continue;
       }
       seenNonFrozen = true;
-      if (seenFrozenAfterNonFrozen) {
-        return false;
-      }
+      if (seenFrozenAfterNonFrozen) return false;
     }
     return true;
   }
@@ -158,9 +250,8 @@ class BlockDialogContent extends StatelessWidget {
     final lastIndex = rows.length - 1;
     return List<bool>.generate(rows.length, (index) {
       final row = rows[index];
-      if (row.freeze != null) {
-        return row.freeze!;
-      }
+      final freeze = row.freeze;
+      if (freeze != null) return freeze;
 
       if (index == 0 &&
           row.blocks.length == 1 &&
@@ -180,27 +271,29 @@ class BlockDialogContent extends StatelessWidget {
   }
 
   Widget _buildRow(
-      BuildContext context, BlockRow blocksRow, double blockMinHeight) {
+    BuildContext context,
+    BlockRow blocksRow,
+    double blockMinHeight,
+  ) {
+    final configs = widget.configs;
     return Row(
       textDirection: configs.textDirection,
       crossAxisAlignment: blocksRow.matchBlocksHeight
           ? CrossAxisAlignment.stretch
           : CrossAxisAlignment.center,
       children: blocksRow.blocks
-          .map((block) {
-            return Flexible(
+          .map<Widget>(
+            (block) => Flexible(
               flex: block.flex,
               child: block.build(
                 context,
-                controller,
+                widget.controller,
                 configs,
                 blockMinHeight,
               ),
-            );
-          })
-          .cast<Widget>()
-          .intersperse(SizedBox(width: configs.blocksSpacing))
-          .toList(),
+            ),
+          )
+          .intersperse(SizedBox(width: configs.blocksSpacing)),
     );
   }
 }

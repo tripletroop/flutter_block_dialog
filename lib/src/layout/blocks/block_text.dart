@@ -1,10 +1,11 @@
+import 'package:block_dialog/src/core/block_dialog_controller.dart';
 import 'package:block_dialog/src/layout/blocks/block.dart';
 import 'package:block_dialog/src/theme/dialog_config.dart';
-import 'package:block_dialog/src/core/block_dialog_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Text block for titles, body copy, or messages.
 class BlockText extends Block {
-  /// Text block for titles, body copy, or messages.
+  /// Create a text block showing [text].
   BlockText(
     String text, {
     super.flex = 1,
@@ -22,19 +23,28 @@ class BlockText extends Block {
     this.textHeightBehavior,
     this.selectionColor,
     this.isDialogTitle = false,
-    this.dontExpand = false,
+    bool? expand,
+    @Deprecated('Use expand: false instead. Will be removed in 8.0.0.')
+    bool dontExpand = false,
     super.minHeight,
     super.blockTag,
+    super.visible,
     this.textAlign = TextAlign.center,
-  }) : _notifier = ValueNotifier(TextChangeableValues(label: text));
+  }) : expand = expand ?? !dontExpand,
+       _text = ValueNotifier<String>(text);
 
-  /// Whether this text block is the dialog title, which will affect affect default styling. and min height
+  /// Whether this text block is the dialog title. A title is bold, is
+  /// announced as a heading, names the dialog route for screen readers and,
+  /// as the only block of the first row, stays outside the scrolling area.
   final bool isDialogTitle;
 
-  /// we expand min height of the BlockText that follow below conditions
-  /// isDialogTitle is false and the row has only one block, then we expand the min height to 2x defaultMinBlockHeight
-  /// if dontExpand is true, then we don't expand the min height even if the above conditions are met
-  final bool dontExpand;
+  /// Whether a text block that is not a title and is alone in its row gets
+  /// twice [DialogConfig.defaultMinBlockHeight]. Defaults to true.
+  final bool expand;
+
+  /// The inverse of [expand].
+  @Deprecated('Use expand instead. Will be removed in 8.0.0.')
+  bool get dontExpand => !expand;
 
   /// Optional text style.
   final TextStyle? style;
@@ -75,15 +85,14 @@ class BlockText extends Block {
   /// Optional text selection color.
   final Color? selectionColor;
 
-  final ValueNotifier<TextChangeableValues> _notifier;
+  final ValueNotifier<String> _text;
 
   /// Current text value displayed by this block.
-  String get text => _notifier.value.label;
+  String get text => _text.value;
 
-  /// Update the displayed text and notify listeners.
+  /// Update the displayed text.
   void setText(String value) {
-    if (_notifier.value.label == value) return;
-    _notifier.value = _notifier.value.copyWith(label: value);
+    _text.value = value;
   }
 
   @override
@@ -93,43 +102,38 @@ class BlockText extends Block {
     DialogConfig configs,
   ) {
     return Center(
-      child: ValueListenableBuilder<TextChangeableValues>(
-        valueListenable: _notifier,
-        builder: (context, changeableValues, _) => Text(
-          changeableValues.label,
-          strutStyle: strutStyle,
-          textAlign: textAlign,
-          textDirection: textDirection,
-          locale: locale,
-          softWrap: softWrap,
-          overflow: overflow,
-          textScaler: textScaler,
-          maxLines: maxLines,
-          semanticsLabel: semanticsLabel,
-          textWidthBasis: textWidthBasis,
-          textHeightBehavior: textHeightBehavior,
-          selectionColor: selectionColor,
-          style: (configs.textStyle ?? TextStyle()).merge(isDialogTitle
-              ? (TextStyle(fontWeight: FontWeight.bold).merge(style))
-              : style),
+      child: ValueListenableBuilder<String>(
+        valueListenable: _text,
+        builder: (context, text, _) => Semantics(
+          header: isDialogTitle,
+          child: Text(
+            text,
+            strutStyle: strutStyle,
+            textAlign: textAlign,
+            textDirection: textDirection,
+            locale: locale,
+            softWrap: softWrap,
+            overflow: overflow,
+            textScaler: textScaler,
+            maxLines: maxLines,
+            semanticsLabel: semanticsLabel,
+            textWidthBasis: textWidthBasis,
+            textHeightBehavior: textHeightBehavior,
+            selectionColor: selectionColor,
+            style: (configs.textStyle ?? const TextStyle()).merge(
+              isDialogTitle
+                  ? const TextStyle(fontWeight: FontWeight.bold).merge(style)
+                  : style,
+            ),
+          ),
         ),
       ),
     );
   }
-}
 
-class TextChangeableValues {
-  TextChangeableValues({
-    required this.label,
-  });
-
-  final String label;
-
-  TextChangeableValues copyWith({
-    String? label,
-  }) {
-    return TextChangeableValues(
-      label: label ?? this.label,
-    );
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
   }
 }

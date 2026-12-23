@@ -97,8 +97,9 @@ void main() {
     expect(_currentShakeOffsetX(tester), closeTo(0, 0.1));
   });
 
-  testWidgets('Block.rebuild rebuilds content without shake animation',
-      (tester) async {
+  testWidgets('Block.rebuild rebuilds content without shake animation', (
+    tester,
+  ) async {
     final block = _RebuildBlock();
     final controller = BlockDialogController();
 

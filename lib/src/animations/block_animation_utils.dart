@@ -1,8 +1,10 @@
+import 'package:block_dialog/src/animations/block_animation/block_animation.dart';
 import 'package:block_dialog/src/layout/blocks/block.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Helpers shared by the built-in [BlockAnimation]s.
 class BlockAnimationUtils {
-  // animation_utils.dart
+  /// The offset, [d] pixels away, a block at [position] enters from.
   static Offset offsetForPosition(BlockPosition position, double d) {
     switch (position) {
       case BlockPosition.top:
@@ -33,9 +35,9 @@ class BlockAnimationUtils {
     Animation<double> a, {
     Curve forward = Curves.easeOutCubic,
     Curve reverse = Curves.easeInCubic,
-  }) =>
-      (a.status == AnimationStatus.reverse ? reverse : forward)
-          .transform(a.value);
+  }) => (a.status == AnimationStatus.reverse ? reverse : forward).transform(
+    a.value,
+  );
 
   /// Opacity that finishes before the motion does. Always within 0..1, so it
   /// stays safe with overshooting curves (Opacity asserts outside 0..1).

@@ -3,10 +3,11 @@ import 'package:block_dialog/src/animations/block_animation_utils.dart';
 import 'package:block_dialog/src/layout/blocks/block.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Scale + fade with a small upward lift. The default animation.
 class ScaleBlockAnimation extends BlockAnimation {
-  /// Scale + fade with a small upward lift.
   final double _lift;
 
+  /// Create the animation. [lift] is the starting vertical offset.
   const ScaleBlockAnimation({double? lift}) : _lift = lift ?? 12;
 
   double _scaleFor(BlockPosition pos) {
@@ -29,13 +30,17 @@ class ScaleBlockAnimation extends BlockAnimation {
 
     final scaleTween = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween<double>(begin: startScale, end: 1.04)
-            .chain(CurveTween(curve: Curves.easeOutCubic)),
+        tween: Tween<double>(
+          begin: startScale,
+          end: 1.04,
+        ).chain(CurveTween(curve: Curves.easeOutCubic)),
         weight: 70,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: 1.04, end: 1.0)
-            .chain(CurveTween(curve: Curves.easeInOutCubic)),
+        tween: Tween<double>(
+          begin: 1.04,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeInOutCubic)),
         weight: 30,
       ),
     ]);

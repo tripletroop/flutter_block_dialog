@@ -40,10 +40,12 @@ void main() {
       animationController: animation,
       textDirection: TextDirection.ltr,
       rows: [
-        BlockRow(blocks: [
-          _ValueBlock(blockTag: 'name', value: 'John'),
-          _ValueBlock(blockTag: 'age', value: 21),
-        ]),
+        BlockRow(
+          blocks: [
+            _ValueBlock(blockTag: 'name', value: 'John'),
+            _ValueBlock(blockTag: 'age', value: 21),
+          ],
+        ),
       ],
     );
 
@@ -65,10 +67,12 @@ void main() {
         animationController: animation,
         textDirection: TextDirection.ltr,
         rows: [
-          BlockRow(blocks: [
-            _ValueBlock(blockTag: 'dup', value: 1),
-            _ValueBlock(blockTag: 'dup', value: 2),
-          ]),
+          BlockRow(
+            blocks: [
+              _ValueBlock(blockTag: 'dup', value: 1),
+              _ValueBlock(blockTag: 'dup', value: 2),
+            ],
+          ),
         ],
       ),
       throwsA(isA<AssertionError>()),
@@ -86,9 +90,7 @@ void main() {
       animationController: animation,
       textDirection: TextDirection.ltr,
       rows: [
-        BlockRow(blocks: [
-          BlockText('hello', blockTag: 'title'),
-        ]),
+        BlockRow(blocks: [BlockText('hello', blockTag: 'title')]),
       ],
     );
 
@@ -108,9 +110,7 @@ void main() {
       animationController: animation,
       textDirection: TextDirection.ltr,
       rows: [
-        BlockRow(blocks: [
-          BlockText('before', blockTag: 'status'),
-        ]),
+        BlockRow(blocks: [BlockText('before', blockTag: 'status')]),
       ],
     );
 
@@ -131,14 +131,16 @@ void main() {
       animationController: animation,
       textDirection: TextDirection.ltr,
       rows: [
-        BlockRow(blocks: [
-          BlockButton(
-            label: 'before',
-            blockTag: 'action',
-            closeOnPress: false,
-            onPressed: (_, __) {},
-          ),
-        ]),
+        BlockRow(
+          blocks: [
+            BlockButton(
+              label: 'before',
+              blockTag: 'action',
+              closeOnPress: false,
+              onPressed: (_, _) {},
+            ),
+          ],
+        ),
       ],
     );
 
@@ -159,14 +161,16 @@ void main() {
       animationController: animation,
       textDirection: TextDirection.ltr,
       rows: [
-        BlockRow(blocks: [
-          BlockButton(
-            label: 'action',
-            blockTag: 'action',
-            closeOnPress: false,
-            onPressed: (_, __) {},
-          ),
-        ]),
+        BlockRow(
+          blocks: [
+            BlockButton(
+              label: 'action',
+              blockTag: 'action',
+              closeOnPress: false,
+              onPressed: (_, _) {},
+            ),
+          ],
+        ),
       ],
     );
 
@@ -190,13 +194,15 @@ void main() {
       animationController: animation,
       textDirection: TextDirection.ltr,
       rows: [
-        BlockRow(blocks: [
-          BlockCheckbox(
-            blockTag: 'accept_cb',
-            label: 'Accept',
-            initialValue: false,
-          ),
-        ]),
+        BlockRow(
+          blocks: [
+            BlockCheckbox(
+              blockTag: 'accept_cb',
+              label: 'Accept',
+              initialValue: false,
+            ),
+          ],
+        ),
       ],
     );
 
@@ -204,7 +210,9 @@ void main() {
 
     expect(updated, isTrue);
     expect(
-        controller.getBlockByTagAs<BlockCheckbox>('accept_cb')!.value, isTrue);
+      controller.getBlockByTagAs<BlockCheckbox>('accept_cb')!.value,
+      isTrue,
+    );
   });
 
   test('BlockDialogController can set BlockCheckbox enabled by tag', () {
@@ -218,13 +226,15 @@ void main() {
       animationController: animation,
       textDirection: TextDirection.ltr,
       rows: [
-        BlockRow(blocks: [
-          BlockCheckbox(
-            label: 'Accept',
-            blockTag: 'accept_cb',
-            initialValue: false,
-          ),
-        ]),
+        BlockRow(
+          blocks: [
+            BlockCheckbox(
+              label: 'Accept',
+              blockTag: 'accept_cb',
+              initialValue: false,
+            ),
+          ],
+        ),
       ],
     );
 
@@ -254,18 +264,22 @@ void main() {
       animationController: animation,
       textDirection: TextDirection.ltr,
       rows: [
-        BlockRow(blocks: [
-          BlockRadioGroup<String>(
-            blockTag: 'choice_group',
-            options: const ['A', 'B', 'C'],
-            initialValue: 'A',
-          ),
-        ]),
+        BlockRow(
+          blocks: [
+            BlockRadioGroup<String>(
+              blockTag: 'choice_group',
+              options: const ['A', 'B', 'C'],
+              initialValue: 'A',
+            ),
+          ],
+        ),
       ],
     );
 
-    final updated =
-        controller.setBlockRadioGroupValue<String>('choice_group', 'C');
+    final updated = controller.setBlockRadioGroupValue<String>(
+      'choice_group',
+      'C',
+    );
 
     expect(updated, isTrue);
     expect(
@@ -287,13 +301,15 @@ void main() {
       animationController: animation,
       textDirection: TextDirection.ltr,
       rows: [
-        BlockRow(blocks: [
-          BlockRadioGroup<String>(
-            blockTag: 'choice_group',
-            options: const ['A', 'B', 'C'],
-            initialValue: 'A',
-          ),
-        ]),
+        BlockRow(
+          blocks: [
+            BlockRadioGroup<String>(
+              blockTag: 'choice_group',
+              options: const ['A', 'B', 'C'],
+              initialValue: 'A',
+            ),
+          ],
+        ),
       ],
     );
 
@@ -335,11 +351,7 @@ void main() {
       animationController: animation,
       textDirection: TextDirection.ltr,
       rows: [
-        BlockRow(blocks: [
-          BlockTextField(
-            blockTag: 'input_username',
-          ),
-        ]),
+        BlockRow(blocks: [BlockTextField(blockTag: 'input_username')]),
       ],
     );
 
@@ -362,16 +374,14 @@ void main() {
       animationController: animation,
       textDirection: TextDirection.ltr,
       rows: [
-        BlockRow(blocks: [
-          BlockTextField(
-            blockTag: 'input_password',
-          ),
-        ]),
+        BlockRow(blocks: [BlockTextField(blockTag: 'input_password')]),
       ],
     );
 
-    final disabled =
-        controller.setBlockTextFieldEnabled('input_password', false);
+    final disabled = controller.setBlockTextFieldEnabled(
+      'input_password',
+      false,
+    );
     expect(disabled, isTrue);
     expect(
       controller.getBlockByTagAs<BlockTextField>('input_password')!.enabled,
@@ -397,11 +407,7 @@ void main() {
       animationController: animation,
       textDirection: TextDirection.ltr,
       rows: [
-        BlockRow(blocks: [
-          BlockTextField(
-            blockTag: 'input_email',
-          ),
-        ]),
+        BlockRow(blocks: [BlockTextField(blockTag: 'input_email')]),
       ],
     );
 
@@ -431,12 +437,14 @@ void main() {
       animationController: animation,
       textDirection: TextDirection.ltr,
       rows: [
-        BlockRow(blocks: [
-          BlockTextField(
-            blockTag: 'input_search',
-            initialText: 'initial value',
-          ),
-        ]),
+        BlockRow(
+          blocks: [
+            BlockTextField(
+              blockTag: 'input_search',
+              initialText: 'initial value',
+            ),
+          ],
+        ),
       ],
     );
 
@@ -464,11 +472,7 @@ void main() {
       animationController: animation,
       textDirection: TextDirection.ltr,
       rows: [
-        BlockRow(blocks: [
-          BlockTextField(
-            blockTag: 'input_test',
-          ),
-        ]),
+        BlockRow(blocks: [BlockTextField(blockTag: 'input_test')]),
       ],
     );
 

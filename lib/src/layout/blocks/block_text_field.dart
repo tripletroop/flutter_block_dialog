@@ -7,13 +7,24 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+/// Called with the text of a [BlockTextField].
+typedef BlockTextCallback = void Function(
+  String value,
+  BlockDialogController controller,
+);
+
+/// Text input block that stores the current text value.
+///
+/// Most parameters are forwarded to [TextField].
 class BlockTextField extends Block {
-  /// Text input block that stores the current text value.
+  /// Create a text field.
   BlockTextField({
     super.flex = 1,
     super.override,
     super.minHeight,
     super.blockTag,
+    super.visible,
+    this.validator,
     this.hintText,
     String? initialText,
     this.keyboardType,
@@ -78,11 +89,11 @@ class BlockTextField extends Block {
     this.canRequestFocus = true,
     this.spellCheckConfiguration,
     this.magnifierConfiguration,
-  })  : editingController = TextEditingController(text: initialText),
-        _notifier = ValueNotifier(TextFieldChangeableValues(
-          readOnly: readOnly,
-          enabled: enabled,
-        ));
+  }) : editingController = TextEditingController(text: initialText),
+       _ownedFocusNode = focusNode == null ? FocusNode() : null,
+       _notifier = ValueNotifier(
+         _TextFieldState(readOnly: readOnly, enabled: enabled),
+       );
 
   static Widget _defaultContextMenuBuilder(
     BuildContext context,
@@ -93,75 +104,204 @@ class BlockTextField extends Block {
     );
   }
 
+  /// The controller holding the text. Owned and disposed by this block.
   final TextEditingController editingController;
 
-  /// Placeholder text.
+  /// Checks the text when [BlockDialogController.validate] runs.
+  /// Return an error message, or null when the text is valid. The message
+  /// is shown under the field.
+  final String? Function(String value)? validator;
+
+  /// Placeholder text. Also used when a custom [decoration] has no hint.
   final String? hintText;
 
   /// Input keyboard type.
   final TextInputType? keyboardType;
 
+  /// Optional focus node. The caller owns it. When null, the block creates
+  /// and disposes its own node, so [focus] and [unfocus] always work.
   final FocusNode? focusNode;
+
+  final FocusNode? _ownedFocusNode;
+
+  /// The focus node used by the field.
+  FocusNode get effectiveFocusNode => focusNode ?? _ownedFocusNode!;
+
+  /// Forwarded to [TextField.undoController].
   final UndoHistoryController? undoController;
+
+  /// Forwarded to [TextField.decoration].
   final InputDecoration? decoration;
+
+  /// Forwarded to [TextField.textInputAction].
   final TextInputAction? textInputAction;
+
+  /// Forwarded to [TextField.textCapitalization].
   final TextCapitalization textCapitalization;
+
+  /// Forwarded to [TextField.style].
   final TextStyle? style;
+
+  /// Forwarded to [TextField.strutStyle].
   final StrutStyle? strutStyle;
+
+  /// Forwarded to [TextField.textAlign].
   final TextAlign textAlign;
+
+  /// Forwarded to [TextField.textAlignVertical].
   final TextAlignVertical? textAlignVertical;
+
+  /// Forwarded to [TextField.textDirection].
   final TextDirection? textDirection;
+
+  /// Forwarded to [TextField.showCursor].
   final bool? showCursor;
+
+  /// Forwarded to [TextField.autofocus].
   final bool autofocus;
+
+  /// Forwarded to [TextField.obscuringCharacter].
   final String obscuringCharacter;
+
+  /// Forwarded to [TextField.obscureText].
   final bool obscureText;
+
+  /// Forwarded to [TextField.autocorrect].
   final bool autocorrect;
+
+  /// Forwarded to [TextField.smartDashesType].
   final SmartDashesType? smartDashesType;
+
+  /// Forwarded to [TextField.smartQuotesType].
   final SmartQuotesType? smartQuotesType;
+
+  /// Forwarded to [TextField.enableSuggestions].
   final bool enableSuggestions;
+
+  /// Forwarded to [TextField.maxLines].
   final int? maxLines;
+
+  /// Forwarded to [TextField.minLines].
   final int? minLines;
+
+  /// Forwarded to [TextField.expands].
   final bool expands;
+
+  /// Forwarded to [TextField.maxLength].
   final int? maxLength;
+
+  /// Forwarded to [TextField.maxLengthEnforcement].
   final MaxLengthEnforcement? maxLengthEnforcement;
-  final Function(String value, BlockDialogController controller)? onChanged;
+
+  /// Forwarded to [TextField.onChanged].
+  final BlockTextCallback? onChanged;
+
+  /// Forwarded to [TextField.onTap].
   final GestureTapCallback? onTap;
+
+  /// Forwarded to [TextField.onTapAlwaysCalled].
   final bool onTapAlwaysCalled;
-  final Function(BlockDialogController controller)? onEditingComplete;
-  final Function(String value, BlockDialogController controller)? onSubmitted;
+
+  /// Forwarded to [TextField.onEditingComplete].
+  final void Function(BlockDialogController controller)? onEditingComplete;
+
+  /// Forwarded to [TextField.onSubmitted].
+  final BlockTextCallback? onSubmitted;
+
+  /// Forwarded to [TextField.onAppPrivateCommand].
   final AppPrivateCommandCallback? onAppPrivateCommand;
+
+  /// Forwarded to [TextField.inputFormatters].
   final List<TextInputFormatter>? inputFormatters;
+
+  /// Forwarded to [TextField.cursorWidth].
   final double cursorWidth;
+
+  /// Forwarded to [TextField.cursorHeight].
   final double? cursorHeight;
+
+  /// Forwarded to [TextField.cursorRadius].
   final Radius? cursorRadius;
+
+  /// Forwarded to [TextField.cursorOpacityAnimates].
   final bool? cursorOpacityAnimates;
+
+  /// Forwarded to [TextField.cursorColor].
   final Color? cursorColor;
+
+  /// Forwarded to [TextField.cursorErrorColor].
   final Color? cursorErrorColor;
+
+  /// Forwarded to [TextField.selectionHeightStyle].
   final ui.BoxHeightStyle selectionHeightStyle;
+
+  /// Forwarded to [TextField.selectionWidthStyle].
   final ui.BoxWidthStyle selectionWidthStyle;
+
+  /// Forwarded to [TextField.keyboardAppearance].
   final Brightness? keyboardAppearance;
+
+  /// Forwarded to [TextField.scrollPadding].
   final EdgeInsets scrollPadding;
+
+  /// Forwarded to [TextField.dragStartBehavior].
   final DragStartBehavior dragStartBehavior;
+
+  /// Forwarded to [TextField.enableInteractiveSelection].
   final bool? enableInteractiveSelection;
+
+  /// Forwarded to [TextField.selectionControls].
   final TextSelectionControls? selectionControls;
+
+  /// Forwarded to [TextField.onTapOutside].
   final TapRegionCallback? onTapOutside;
+
+  /// Forwarded to [TextField.onTapUpOutside].
   final TapRegionUpCallback? onTapUpOutside;
+
+  /// Forwarded to [TextField.mouseCursor].
   final MouseCursor? mouseCursor;
+
+  /// Forwarded to [TextField.buildCounter].
   final InputCounterWidgetBuilder? buildCounter;
+
+  /// Forwarded to [TextField.scrollController].
   final ScrollController? scrollController;
+
+  /// Forwarded to [TextField.scrollPhysics].
   final ScrollPhysics? scrollPhysics;
+
+  /// Forwarded to [TextField.autofillHints].
   final Iterable<String>? autofillHints;
+
+  /// Forwarded to [TextField.contentInsertionConfiguration].
   final ContentInsertionConfiguration? contentInsertionConfiguration;
+
+  /// Forwarded to [TextField.clipBehavior].
   final Clip clipBehavior;
+
+  /// Forwarded to [TextField.restorationId].
   final String? restorationId;
+
+  /// Forwarded to [TextField.stylusHandwritingEnabled].
   final bool stylusHandwritingEnabled;
+
+  /// Forwarded to [TextField.enableIMEPersonalizedLearning].
   final bool enableIMEPersonalizedLearning;
+
+  /// Forwarded to [TextField.contextMenuBuilder].
   final EditableTextContextMenuBuilder contextMenuBuilder;
+
+  /// Forwarded to [TextField.canRequestFocus].
   final bool canRequestFocus;
+
+  /// Forwarded to [TextField.spellCheckConfiguration].
   final SpellCheckConfiguration? spellCheckConfiguration;
+
+  /// Forwarded to [TextField.magnifierConfiguration].
   final TextMagnifierConfiguration? magnifierConfiguration;
 
-  final ValueNotifier<TextFieldChangeableValues> _notifier;
+  final ValueNotifier<_TextFieldState> _notifier;
 
   /// Current text value.
   String get text => editingController.text;
@@ -172,6 +312,7 @@ class BlockTextField extends Block {
     editingController.text = value;
   }
 
+  /// Append [value] to the current text.
   void appendText(String value) {
     editingController.text += value;
   }
@@ -202,24 +343,60 @@ class BlockTextField extends Block {
     _notifier.value = _notifier.value.copyWith(enabled: value);
   }
 
+  /// Show [errorText] under the field. Pass null to clear it.
   void setErrorText(String? errorText) {
-    if (this.errorText == errorText) return;
-    _notifier.value = _notifier.value.copyWith(errorText: errorText);
+    if (isDisposed || this.errorText == errorText) return;
+    _notifier.value = _notifier.value.copyWith(
+      errorText: errorText,
+      clearErrorText: errorText == null,
+    );
   }
 
   /// Focus this input field.
   void focus() {
-    focusNode?.requestFocus();
+    effectiveFocusNode.requestFocus();
   }
 
   /// Unfocus this input field.
   void unfocus() {
-    focusNode?.unfocus();
+    effectiveFocusNode.unfocus();
   }
 
   /// Returns the current text value.
   @override
-  dynamic readValue() => editingController.text;
+  String readValue() => editingController.text;
+
+  @override
+  String? validate() {
+    final error = validator?.call(editingController.text);
+    setErrorText(error);
+    return error;
+  }
+
+  @override
+  void dispose() {
+    editingController.dispose();
+    _ownedFocusNode?.dispose();
+    _notifier.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _decoration(_TextFieldState state) {
+    final custom = decoration;
+    if (custom == null) {
+      return InputDecoration(
+        hintText: hintText,
+        border: InputBorder.none,
+        errorText: state.errorText,
+        isDense: true,
+        contentPadding: const EdgeInsets.all(8.0),
+      );
+    }
+    return custom.copyWith(
+      hintText: custom.hintText ?? hintText,
+      errorText: state.errorText ?? custom.errorText,
+    );
+  }
 
   @override
   Widget buildContent(
@@ -227,27 +404,22 @@ class BlockTextField extends Block {
     BlockDialogController controller,
     DialogConfig configs,
   ) {
-    return ValueListenableBuilder<TextFieldChangeableValues>(
+    return ValueListenableBuilder<_TextFieldState>(
       valueListenable: _notifier,
       builder: (context, changeableValues, _) {
         return TextField(
           controller: editingController,
-          focusNode: focusNode,
+          focusNode: effectiveFocusNode,
           undoController: undoController,
-          decoration: decoration ??
-              InputDecoration(
-                hintText: hintText,
-                border: InputBorder.none,
-                errorText: changeableValues.errorText,
-                isDense: true,
-                contentPadding: const EdgeInsets.all(8.0),
-              ),
+          decoration: _decoration(changeableValues),
           keyboardType: keyboardType,
           textInputAction: textInputAction,
           textCapitalization: textCapitalization,
-          style: (configs.textStyle ?? TextStyle()).merge(TextStyle(
-                  color: changeableValues.enabled == false ? Colors.grey : null)
-              .merge(style)),
+          style: (configs.textStyle ?? const TextStyle()).merge(
+            TextStyle(
+              color: changeableValues.enabled ? null : configs.disabledColor,
+            ).merge(style),
+          ),
           strutStyle: strutStyle,
           textAlign: textAlign,
           textAlignVertical: textAlignVertical,
@@ -312,26 +484,32 @@ class BlockTextField extends Block {
   }
 }
 
-class TextFieldChangeableValues {
-  TextFieldChangeableValues({
+class _TextFieldState {
+  const _TextFieldState({
     required this.readOnly,
     required this.enabled,
     this.errorText,
   });
 
+  /// Forwarded to [TextField.readOnly].
   final bool readOnly;
+
+  /// Forwarded to [TextField.enabled].
   final bool enabled;
+
+  /// Forwarded to [TextField.errorText].
   final String? errorText;
 
-  TextFieldChangeableValues copyWith({
+  _TextFieldState copyWith({
     bool? readOnly,
     bool? enabled,
     String? errorText,
+    bool clearErrorText = false,
   }) {
-    return TextFieldChangeableValues(
+    return _TextFieldState(
       readOnly: readOnly ?? this.readOnly,
       enabled: enabled ?? this.enabled,
-      errorText: errorText ?? this.errorText,
+      errorText: clearErrorText ? null : (errorText ?? this.errorText),
     );
   }
 }

@@ -3,14 +3,16 @@ import 'package:block_dialog/src/animations/block_animation_utils.dart';
 import 'package:block_dialog/src/layout/blocks/block.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Depth/parallax style scale with gentle tilt and lift.
 class DepthParallaxBlockAnimation extends BlockAnimation {
-  /// Depth/parallax style scale with gentle tilt and lift.
   final double _lift;
   final double _rotation;
 
+  /// Create the animation. [lift] is the starting vertical offset and
+  /// [rotation] the starting tilt in radians.
   const DepthParallaxBlockAnimation({double? lift, double? rotation})
-      : _lift = lift ?? 18,
-        _rotation = rotation ?? 0.03;
+    : _lift = lift ?? 18,
+      _rotation = rotation ?? 0.03;
 
   double _zFor(BlockPosition pos) {
     switch (pos) {

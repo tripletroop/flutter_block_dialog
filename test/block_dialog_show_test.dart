@@ -10,26 +10,22 @@ class _TestApp extends StatelessWidget {
     return MaterialApp(
       home: Scaffold(
         body: Center(
-          child: Builder(builder: (context) {
-            return ElevatedButton(
-              onPressed: () {
-                BlockDialog.show<void>(
-                  context,
-                  rows: [
-                    BlockRow(blocks: [
-                      BlockText('Hello'),
-                    ]),
-                    BlockRow(blocks: [
-                      BlockButton(
-                        label: 'Close',
-                      )
-                    ]),
-                  ],
-                );
-              },
-              child: const Text('Open'),
-            );
-          }),
+          child: Builder(
+            builder: (context) {
+              return ElevatedButton(
+                onPressed: () {
+                  BlockDialog.show<void>(
+                    context,
+                    rows: [
+                      BlockRow(blocks: [BlockText('Hello')]),
+                      BlockRow(blocks: [BlockButton(label: 'Close')]),
+                    ],
+                  );
+                },
+                child: const Text('Open'),
+              );
+            },
+          ),
         ),
       ),
     );

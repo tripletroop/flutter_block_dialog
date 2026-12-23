@@ -9,14 +9,25 @@ abstract class BlockCustomController extends ChangeNotifier {
   bool _attached = false;
 
   /// Build the result value for this custom block.
-  /// This is called when the dialog collects results.
+  /// This is called when the dialog collects results. Return null to
+  /// contribute nothing.
   dynamic buildResult();
 
+  /// Check the value of this custom block. Return an error message, or null
+  /// when it is valid. Called by [BlockDialogController.validate].
+  String? validate() => null;
+
+  /// The controller of the dialog this block lives in. Available once the
+  /// block has been built.
   late final BlockDialogController dialogController;
+
+  /// The context of the block, once it has been built.
   late final BuildContext context;
 
   void _attachedDialogController(
-      BuildContext context, BlockDialogController dialogController) {
+    BuildContext context,
+    BlockDialogController dialogController,
+  ) {
     if (_attached) return;
     this.dialogController = dialogController;
     this.context = context;
@@ -24,6 +35,8 @@ abstract class BlockCustomController extends ChangeNotifier {
   }
 }
 
+/// Custom block for embedding any widget, optionally with its own
+/// [BlockCustomController].
 class BlockCustom<T extends BlockCustomController> extends Block {
   /// Custom block for embedding any widget with a custom controller.
   /// The blockController must extend [BlockCustomController] and implement [buildResult].
@@ -38,7 +51,9 @@ class BlockCustom<T extends BlockCustomController> extends Block {
     super.override,
     super.minHeight,
     super.blockTag,
+    super.visible,
     this.matchDialogTheme = true,
+    this.disposeController = true,
   });
 
   /// The custom controller instance for this block.
@@ -52,15 +67,32 @@ class BlockCustom<T extends BlockCustomController> extends Block {
     BlockDialogController dialogController,
     T? blockController,
     DialogConfig configs,
-  ) builder;
+  )
+  builder;
 
   /// Whether to apply dialog background/stroke decoration to this block.
   final bool matchDialogTheme;
+
+  /// Whether to dispose [blockController] when the dialog closes.
+  /// Set to false if you keep using the controller afterwards.
+  final bool disposeController;
+
+  @override
+  bool get usesDialogDecoration => matchDialogTheme;
 
   /// Returns the result value by calling the blockController's buildResult method.
   @override
   dynamic readValue() {
     return blockController?.buildResult();
+  }
+
+  @override
+  String? validate() => blockController?.validate();
+
+  @override
+  void dispose() {
+    if (disposeController) blockController?.dispose();
+    super.dispose();
   }
 
   @override

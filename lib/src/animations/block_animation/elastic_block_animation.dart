@@ -3,14 +3,17 @@ import 'package:block_dialog/src/animations/block_animation_utils.dart';
 import 'package:block_dialog/src/layout/blocks/block.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Elastic slide animation with optional scale.
 class ElasticSlideBlockAnimation extends BlockAnimation {
-  /// Elastic slide animation with optional scale.
+  /// How far blocks travel.
   final double baseDistance;
   final double _startScale;
 
-  const ElasticSlideBlockAnimation(
-      {this.baseDistance = 100, double? startScale})
-      : _startScale = startScale ?? 0.94;
+  /// Create the animation. [startScale] is the scale blocks start from.
+  const ElasticSlideBlockAnimation({
+    this.baseDistance = 100,
+    double? startScale,
+  }) : _startScale = startScale ?? 0.94;
 
   @override
   Widget build({
@@ -21,7 +24,8 @@ class ElasticSlideBlockAnimation extends BlockAnimation {
     final from = BlockAnimationUtils.offsetForPosition(position, baseDistance);
     return AnimatedBuilder(
       animation: animation,
-      builder: (_, __) {
+      child: child,
+      builder: (_, child) {
         final t = BlockAnimationUtils.directionalCurve(
           animation,
           forward: const ElasticOutCurve(0.9),
