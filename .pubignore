@@ -16,3 +16,6 @@ example/ios/
 example/build/
 example/pubspec.lock
 example/*.iml
+
+# Personal notes
+PROMOTION_CHECKLIST.md
