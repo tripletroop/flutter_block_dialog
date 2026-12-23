@@ -1,18 +1,18 @@
 name: block_dialog
-description: "Block-based, animated dialogs for Flutter with composable layout,
-  typed results, validation, multi-step flows and fine-grained dismissal control."
-version: 7.0.0
+description: "Animated Flutter dialogs built from blocks: forms with validation,
+  typed results, ready-made presets, multi-step flows and bottom sheets."
+version: 7.0.1
 homepage: https://github.com/tripletroop/flutter_block_dialog
 repository: https://github.com/tripletroop/flutter_block_dialog
 issue_tracker: https://github.com/tripletroop/flutter_block_dialog/issues
 documentation: https://pub.dev/documentation/block_dialog/latest/
 
 topics:
-  - flutter
   - dialog
-  - dialogs
+  - form
+  - validation
+  - animation
   - material-design
-  - ui-components
 
 environment:
   sdk: ^3.13.0

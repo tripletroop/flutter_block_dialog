@@ -20,7 +20,7 @@ Block-based, animated dialogs for Flutter: build a dialog from rows of blocks, r
 
 ```yaml
 dependencies:
-  block_dialog: ^7.0.0
+  block_dialog: ^7.0.1
 ```
 
 Requires Flutter 3.47 or newer.

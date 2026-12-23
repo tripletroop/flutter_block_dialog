@@ -1,3 +1,7 @@
+## 7.0.1
+
+- Updated the package description and pub.dev topics.
+
 ## 7.0.0
 
 ### Added
